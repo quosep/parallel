@@ -6,7 +6,7 @@ description = "Bounded parallel execution for Quosep"
 license = "Apache-2.0"
 
 [dependencies]
-quosep-qci = { git = "https://github.com/quosep/qci", rev = "3dd22792a6b0a114eb348682205e2171df7b5734", default-features = false }
+quosep-qci = { git = "https://github.com/quosep/qci", rev = "58230c4e90c189a62f125ded9116c4f4eea54140", default-features = false }
 quosep-qsim = { git = "https://github.com/quosep/qsim", rev = "b62c496c02452ece42db77589fecb08f0cb7e66d" }
 rayon = "1.11"
 thiserror = "2"
