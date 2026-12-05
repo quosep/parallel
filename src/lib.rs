@@ -244,10 +244,10 @@ mod tests {
         assert_eq!(actual.len(), expected.len());
         for (index, result) in actual.iter().enumerate() {
             assert_eq!(result.id, JobId::new(index as u64));
-            assert_eq!(
-                result.outcome,
-                JobOutcome::Completed(Ok(expected[index].clone()))
-            );
+            match &result.outcome {
+                JobOutcome::Completed(Ok(output)) => assert_eq!(output, &expected[index]),
+                other => panic!("job {index} did not complete successfully: {other:?}"),
+            }
         }
     }
 
@@ -282,7 +282,7 @@ mod tests {
             .unwrap();
         assert!(results
             .iter()
-            .all(|result| result.outcome == JobOutcome::Cancelled));
+            .all(|result| matches!(result.outcome, JobOutcome::Cancelled)));
     }
 
     #[test]
