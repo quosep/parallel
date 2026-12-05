@@ -1,12 +1,12 @@
 [package]
-name = "quantulate-x-parallel"
+name = "quosep-parallel"
 version = "0.1.0"
 edition = "2021"
-description = "Bounded parallel execution for Quantulate-X"
+description = "Bounded parallel execution for Quosep"
 license = "Apache-2.0"
 
 [dependencies]
-quantulate-x-qci = { git = "https://github.com/quantulate-x/qci", rev = "b2e271783bd74fdbdab45001892e1e78ffbc14de", default-features = false }
-quantulate-x-qsim = { git = "https://github.com/quantulate-x/qsim", rev = "251b7bd139fe17531d204d025a7e97f5358f8c30" }
+quosep-qci = { git = "https://github.com/quosep/qci", rev = "b2e271783bd74fdbdab45001892e1e78ffbc14de", default-features = false }
+quosep-qsim = { git = "https://github.com/quosep/qsim", rev = "251b7bd139fe17531d204d025a7e97f5358f8c30" }
 rayon = "1.11"
 thiserror = "2"
