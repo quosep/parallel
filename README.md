@@ -18,9 +18,9 @@ I/O; it is not required to parallelize these synchronous simulation jobs.
 ## Quick start
 
 ~~~rust
-use quantulate_x_qci::{Circuit, Gate, GateOperation, Operation};
-use quantulate_x_qsim::{ExecutionMode, ExecutionRequest, StateVectorBackend};
-use quantulate_x_parallel::{ExecutionJob, JobId, JobOutcome, ParallelExecutor};
+use quosep__qci::{Circuit, Gate, GateOperation, Operation};
+use quosep__qsim::{ExecutionMode, ExecutionRequest, StateVectorBackend};
+use quosep__parallel::{ExecutionJob, JobId, JobOutcome, ParallelExecutor};
 
 let mut circuit = Circuit::new(1);
 circuit.operations.push(Operation::Gate(GateOperation::new(Gate::H, vec![0])));
