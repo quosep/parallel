@@ -1,6 +1,6 @@
-# Quantulate-X Parallel
+# Quosep Parallel
 
-Bounded parallel execution for independent Quantulate-X circuit jobs.
+Bounded parallel execution for independent Quosep circuit jobs.
 
 The crate parallelizes independent QCI circuits while delegating each circuit's
 actual execution to QSim or to a caller-supplied synchronous function. It does
@@ -80,7 +80,7 @@ can be used without changing QSim's global backend trait contract.
 Parallel execution is not automatically faster. Small circuits may cost less
 to execute sequentially; dense statevectors may become memory-bandwidth or
 memory-capacity bound when several jobs run simultaneously. Choose a worker
-limit based on available CPU and memory, then measure with the Quantulate-X
+limit based on available CPU and memory, then measure with the Quosep
 benchmarks. This crate makes no speedup claim.
 
 ## License
