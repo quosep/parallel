@@ -318,10 +318,7 @@ mod tests {
             .unwrap();
         let observed_peak = peak.load(Ordering::SeqCst);
         assert!(observed_peak <= 2);
-        assert!(
-            observed_peak >= 2,
-            "expected at least two jobs to overlap"
-        );
+        assert!(observed_peak >= 2, "expected at least two jobs to overlap");
         assert!(results
             .iter()
             .all(|result| matches!(result.outcome, JobOutcome::Completed(Ok(())))));
