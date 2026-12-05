@@ -1,11 +1,11 @@
-//! Bounded parallel execution for independent Quantulate-X jobs.
+//! Bounded parallel execution for independent Quosep jobs.
 //!
 //! The crate parallelizes jobs, not operations within a circuit. It leaves
 //! backend selection to QPlanner/the caller and delegates execution unchanged
 //! to QSim or to a caller-provided function.
 
-use quantulate_x_qci::Circuit;
-use quantulate_x_qsim::{ExecutionBackend, ExecutionOutput, ExecutionRequest, SimulationError};
+use quosep_qci::Circuit;
+use quosep_qsim::{ExecutionBackend, ExecutionOutput, ExecutionRequest, SimulationError};
 use rayon::prelude::*;
 use rayon::{ThreadPool, ThreadPoolBuilder};
 use std::collections::HashSet;
@@ -109,7 +109,7 @@ impl ParallelExecutor {
         }
         let pool = ThreadPoolBuilder::new()
             .num_threads(max_parallelism)
-            .thread_name(|index| format!("quantulate-x-parallel-{index}"))
+            .thread_name(|index| format!("quosep-parallel-{index}"))
             .build()
             .map_err(|error| ParallelError::ThreadPoolBuild(error.to_string()))?;
         Ok(Self {
@@ -204,8 +204,8 @@ fn validate_unique_ids(jobs: &[ExecutionJob<'_>]) -> Result<(), ParallelError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quantulate_x_qci::{Gate, GateOperation, Operation};
-    use quantulate_x_qsim::{ExecutionMode, StateVectorBackend};
+    use quosep_qci::{Gate, GateOperation, Operation};
+    use quosep_qsim::{ExecutionMode, StateVectorBackend};
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::thread;
     use std::time::Duration;
