@@ -37,7 +37,11 @@ pub struct ExecutionJob<'a> {
 
 impl<'a> ExecutionJob<'a> {
     pub const fn new(id: JobId, circuit: &'a Circuit, request: ExecutionRequest) -> Self {
-        Self { id, circuit, request }
+        Self {
+            id,
+            circuit,
+            request,
+        }
     }
 }
 
@@ -52,7 +56,9 @@ pub struct CancellationToken {
 
 impl CancellationToken {
     pub const fn new() -> Self {
-        Self { cancelled: AtomicBool::new(false) }
+        Self {
+            cancelled: AtomicBool::new(false),
+        }
     }
 
     pub fn cancel(&self) {
@@ -106,7 +112,10 @@ impl ParallelExecutor {
             .thread_name(|index| format!("quantulate-x-parallel-{index}"))
             .build()
             .map_err(|error| ParallelError::ThreadPoolBuild(error.to_string()))?;
-        Ok(Self { pool, max_parallelism })
+        Ok(Self {
+            pool,
+            max_parallelism,
+        })
     }
 
     /// Creates a pool sized to the process's available logical parallelism.
@@ -142,16 +151,21 @@ impl ParallelExecutor {
             jobs.par_iter()
                 .map(|job| {
                     if cancellation.is_some_and(CancellationToken::is_cancelled) {
-                        return JobResult { id: job.id, outcome: JobOutcome::Cancelled };
+                        return JobResult {
+                            id: job.id,
+                            outcome: JobOutcome::Cancelled,
+                        };
                     }
-                    let result = catch_unwind(AssertUnwindSafe(|| {
-                        execute(job.circuit, job.request)
-                    }));
+                    let result =
+                        catch_unwind(AssertUnwindSafe(|| execute(job.circuit, job.request)));
                     let outcome = match result {
                         Ok(result) => JobOutcome::Completed(result),
                         Err(_) => JobOutcome::Panicked,
                     };
-                    JobResult { id: job.id, outcome }
+                    JobResult {
+                        id: job.id,
+                        outcome,
+                    }
                 })
                 .collect()
         }))
@@ -198,13 +212,17 @@ mod tests {
 
     fn h_circuit() -> Circuit {
         let mut circuit = Circuit::new(1);
-        circuit.operations.push(Operation::Gate(GateOperation::new(Gate::H, vec![0])));
+        circuit
+            .operations
+            .push(Operation::Gate(GateOperation::new(Gate::H, vec![0])));
         circuit
     }
 
     fn jobs_for(circuits: &[Circuit]) -> Vec<ExecutionJob<'_>> {
         let request = ExecutionRequest::new(ExecutionMode::StateVector, 7);
-        circuits.iter().enumerate()
+        circuits
+            .iter()
+            .enumerate()
             .map(|(index, circuit)| ExecutionJob::new(JobId::new(index as u64), circuit, request))
             .collect()
     }
@@ -214,16 +232,22 @@ mod tests {
         let circuits = [h_circuit(), h_circuit(), h_circuit(), h_circuit()];
         let jobs = jobs_for(&circuits);
         let backend = StateVectorBackend;
-        let expected: Vec<_> = jobs.iter()
+        let expected: Vec<_> = jobs
+            .iter()
             .map(|job| backend.execute(job.circuit, job.request).unwrap())
             .collect();
-        let actual = ParallelExecutor::new(3).unwrap()
-            .execute_qsim(&jobs, &backend, None).unwrap();
+        let actual = ParallelExecutor::new(3)
+            .unwrap()
+            .execute_qsim(&jobs, &backend, None)
+            .unwrap();
 
         assert_eq!(actual.len(), expected.len());
         for (index, result) in actual.iter().enumerate() {
             assert_eq!(result.id, JobId::new(index as u64));
-            assert_eq!(result.outcome, JobOutcome::Completed(Ok(expected[index].clone())));
+            assert_eq!(
+                result.outcome,
+                JobOutcome::Completed(Ok(expected[index].clone()))
+            );
         }
     }
 
@@ -231,11 +255,15 @@ mod tests {
     fn one_job_error_does_not_discard_other_results() {
         let valid = h_circuit();
         let mut invalid = Circuit::new(1);
-        invalid.operations.push(Operation::Gate(GateOperation::new(Gate::X, vec![1])));
+        invalid
+            .operations
+            .push(Operation::Gate(GateOperation::new(Gate::X, vec![1])));
         let circuits = [valid, invalid, h_circuit()];
         let jobs = jobs_for(&circuits);
-        let results = ParallelExecutor::new(2).unwrap()
-            .execute_qsim(&jobs, &StateVectorBackend, None).unwrap();
+        let results = ParallelExecutor::new(2)
+            .unwrap()
+            .execute_qsim(&jobs, &StateVectorBackend, None)
+            .unwrap();
 
         assert!(matches!(results[0].outcome, JobOutcome::Completed(Ok(_))));
         assert!(matches!(results[1].outcome, JobOutcome::Completed(Err(_))));
@@ -248,9 +276,13 @@ mod tests {
         let jobs = jobs_for(&circuits);
         let cancellation = CancellationToken::new();
         cancellation.cancel();
-        let results = ParallelExecutor::new(2).unwrap()
-            .execute_qsim(&jobs, &StateVectorBackend, Some(&cancellation)).unwrap();
-        assert!(results.iter().all(|result| result.outcome == JobOutcome::Cancelled));
+        let results = ParallelExecutor::new(2)
+            .unwrap()
+            .execute_qsim(&jobs, &StateVectorBackend, Some(&cancellation))
+            .unwrap();
+        assert!(results
+            .iter()
+            .all(|result| result.outcome == JobOutcome::Cancelled));
     }
 
     #[test]
@@ -261,8 +293,10 @@ mod tests {
             ExecutionJob::new(JobId::new(9), &circuit, request),
             ExecutionJob::new(JobId::new(9), &circuit, request),
         ];
-        let error = ParallelExecutor::new(2).unwrap()
-            .execute_qsim(&jobs, &StateVectorBackend, None).unwrap_err();
+        let error = ParallelExecutor::new(2)
+            .unwrap()
+            .execute_qsim(&jobs, &StateVectorBackend, None)
+            .unwrap_err();
         assert_eq!(error, ParallelError::DuplicateJobId(9));
     }
 
@@ -273,26 +307,37 @@ mod tests {
         let active = AtomicUsize::new(0);
         let peak = AtomicUsize::new(0);
         let executor = ParallelExecutor::new(2).unwrap();
-        let results = executor.execute_with(&jobs, None, |_, _| {
-            let now = active.fetch_add(1, Ordering::SeqCst) + 1;
-            peak.fetch_max(now, Ordering::SeqCst);
-            thread::sleep(Duration::from_millis(5));
-            active.fetch_sub(1, Ordering::SeqCst);
-            Ok::<_, ()>(())
-        }).unwrap();
+        let results = executor
+            .execute_with(&jobs, None, |_, _| {
+                let now = active.fetch_add(1, Ordering::SeqCst) + 1;
+                peak.fetch_max(now, Ordering::SeqCst);
+                thread::sleep(Duration::from_millis(5));
+                active.fetch_sub(1, Ordering::SeqCst);
+                Ok::<_, ()>(())
+            })
+            .unwrap();
         assert!(peak.load(Ordering::SeqCst) <= 2);
-        assert!(results.iter().all(|result| matches!(result.outcome, JobOutcome::Completed(Ok(())))));
+        assert!(results
+            .iter()
+            .all(|result| matches!(result.outcome, JobOutcome::Completed(Ok(())))));
 
-        let panic_results = executor.execute_with(&jobs, None, |_, _| {
-            panic!("isolated worker panic");
-            #[allow(unreachable_code)]
-            Ok::<(), ()>(())
-        }).unwrap();
-        assert!(panic_results.iter().all(|result| result.outcome == JobOutcome::Panicked));
+        let panic_results = executor
+            .execute_with(&jobs, None, |_, _| {
+                panic!("isolated worker panic");
+                #[allow(unreachable_code)]
+                Ok::<(), ()>(())
+            })
+            .unwrap();
+        assert!(panic_results
+            .iter()
+            .all(|result| result.outcome == JobOutcome::Panicked));
     }
 
     #[test]
     fn rejects_zero_parallelism() {
-        assert!(matches!(ParallelExecutor::new(0), Err(ParallelError::ZeroParallelism)));
+        assert!(matches!(
+            ParallelExecutor::new(0),
+            Err(ParallelError::ZeroParallelism)
+        ));
     }
 }
