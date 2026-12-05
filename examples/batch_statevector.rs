@@ -1,6 +1,6 @@
-use quantulate_x_parallel::{ExecutionJob, JobId, JobOutcome, ParallelExecutor};
-use quantulate_x_qci::{Circuit, Gate, GateOperation, Operation};
-use quantulate_x_qsim::{ExecutionMode, ExecutionRequest, StateVectorBackend};
+use quosep_parallel::{ExecutionJob, JobId, JobOutcome, ParallelExecutor};
+use quosep_qci::{Circuit, Gate, GateOperation, Operation};
+use quosep_qsim::{ExecutionMode, ExecutionRequest, StateVectorBackend};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let circuits: Vec<Circuit> = (1..=8)
