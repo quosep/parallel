@@ -7,6 +7,6 @@ license = "Apache-2.0"
 
 [dependencies]
 quosep-qci = { git = "https://github.com/quosep/qci", rev = "b2e271783bd74fdbdab45001892e1e78ffbc14de", default-features = false }
-quosep-qsim = { git = "https://github.com/quosep/qsim", rev = "251b7bd139fe17531d204d025a7e97f5358f8c30" }
+quosep-qsim = { git = "https://github.com/quosep/qsim", rev = "169a7c4ff3d0a4bb0b32bb31d6776a0f43504c06" }
 rayon = "1.11"
 thiserror = "2"
