@@ -22,3 +22,5 @@ jobs:
         run: cargo clippy --all-targets -- -D warnings
       - name: Test
         run: cargo test --all-targets
+      - name: Validate crate package contents
+        run: cargo package --list
