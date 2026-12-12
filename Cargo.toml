@@ -5,6 +5,8 @@ edition = "2021"
 description = "Bounded parallel execution for Quosep"
 repository = "https://github.com/quosep/parallel"
 license = "Apache-2.0"
+readme = "README.md"
+keywords = ["parallelism", "concurrency", "execution", "quosep"]
 
 [dependencies]
 quosep-qci = { version = "0.4.0", git = "https://github.com/quosep/qci", rev = "31eeebd29d24e749f08ff4d49d131dfb54da0ba7", default-features = false }
